@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Curso de Derecho Procesal Civil - Jurisdicción, Competencia, Medidas Cautelares, Incidentes y Voluntarios</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            text-align: center;
+            background: linear-gradient(135deg, #4a90e2, #50e3c2, #f5a623);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            color: #2c2c2c;
+        }
+        h1 {
+            color: #ffffff;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            margin-bottom: 20px;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 10px;
+            border-radius: 10px;
+        }
+        #game {
+            background: linear-gradient(135deg, #ffffff33, #e6f0fa);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            max-width: 800px;
+            margin: 0 auto 30px;
+            border: 2px solid #f5a623;
+        }
+        #questionText {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #2c3e50;
+            margin: 20px 0;
+            background: #ffffff44;
+            padding: 15px;
+            border-radius: 8px;
+        }
+        #options button {
+            margin: 10px;
+            padding: 12px 25px;
+            background: linear-gradient(90deg, #3498db, #8e44ad);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1em;
+            transition: transform 0.2s, background 0.3s;
+        }
+        #options button:hover {
+            transform: scale(1.05);
+            background: linear-gradient(90deg, #2980b9, #6c3483);
+        }
+        #options button:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+        }
+        #score {
+            font-size: 1.2em;
+            color: #e74c3c;
+            font-weight: bold;
+            margin: 15px 0;
+            background: #ffffff55;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        #lives {
+            font-size: 1.5em;
+            margin: 10px 0;
+        }
+        #next {
+            padding: 12px 25px;
+            background: linear-gradient(90deg, #27ae60, #16a085);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1em;
+            transition: transform 0.2s, background 0.3s;
+            margin-top: 15px;
+        }
+        #next:hover {
+            transform: scale(1.05);
+            background: linear-gradient(90deg, #219653, #138d75);
+        }
+        #feedback {
+            margin-top: 20px;
+            font-size: 1em;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            background: #ffffff77;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 5px solid #e74c3c;
+        }
+        .correct { color: #27ae60; font-weight: bold; }
+        .incorrect { color: #e74c3c; font-style: italic; }
+
+        /* Cronómetro */
+        #timer {
+            height: 8px;
+            background: #eee;
+            border-radius: 4px;
+            margin: 15px 0;
+            overflow: hidden;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.2);
+        }
+        #timerBar {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #27ae60, #f1c40f);
+            transition: width 0.1s linear;
+        }
+
+        /* Penalización: Pantalla de estudio */
+        .study-panel {
+            background: #fff8e1;
+            padding: 25px;
+            border-radius: 15px;
+            border: 3px solid #f39c12;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            margin: 20px auto;
+            max-width: 700px;
+        }
+        .study-panel h3 {
+            color: #d35400;
+            font-size: 1.6em;
+            margin-top: 0;
+        }
+        .concept {
+            background: #fff;
+            padding: 15px;
+            margin: 12px 0;
+            border-left: 5px solid #e67e22;
+            border-radius: 8px;
+            text-align: left;
+            font-size: 1.1em;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .concept strong {
+            color: #c0392b;
+        }
+        .concept em {
+            color: #7f8c8d;
+            font-size: 0.9em;
+        }
+
+        @media (max-width: 600px) {
+            #game { padding: 15px; }
+            #questionText { font-size: 1.2em; }
+            #options button { width: 100%; padding: 10px; margin: 8px 0; }
+            #next { width: 100%; }
+            .study-panel { padding: 15px; }
+        }
+    </style>
+</head>
+<body>
+    <h1>Curso de Derecho Procesal Civil - Jurisdicción, Competencia, Medidas Cautelares, Incidentes y Voluntarios</h1>
+    <div id="game">
+        <div id="lives">Vidas: ❤️❤️❤️❤️❤️❤️❤️❤️</div>
+        <div id="timer"><div id="timerBar"></div></div>
+        <p id="questionText"></p>
+        <div id="options"></div>
+        <p id="score">Puntaje: 0 / 10</p>
+        <div id="feedback"></div>
+        <button id="next">Siguiente Pregunta</button>
+    </div>
+
+    <script>
+        const questions = [
+            // === JURISDICCIÓN Y COMPETENCIA (págs. 559–638) ===
+            { question: '¿Qué es la jurisdicción según el texto?', correct: 'Poder del Estado para resolver conflictos', wrongs: ['Conjunto de leyes', 'Acto procesal', 'Decisión judicial'], expCorrect: 'La jurisdicción es el poder del Estado para resolver controversias y administrar justicia, según Chiovenda (p. 551), siendo una función esencial del poder judicial.', expWrong: 'No es un conjunto de leyes (que son normas), ni un acto procesal (que es una etapa), ni una decisión judicial (que es un resultado), sino el poder originario del Estado.' },
+            { question: '¿Qué delimita la competencia?', correct: 'El ámbito del poder judicial', wrongs: ['El contenido del proceso', 'La ley aplicable', 'La voluntad de las partes'], expCorrect: 'La competencia delimita el ámbito del poder judicial según normas legales, como el Art. 1 del CPC (p. 555), asignando autoridad a tribunales específicos.', expWrong: 'No delimita el contenido (que es el objeto del proceso), ni la ley aplicable (que regula), ni la voluntad de las partes (que no define jurisdicción), sino el alcance del poder judicial.' },
+            { question: '¿Quién ejerce la jurisdicción?', correct: 'Órganos jurisdiccionales', wrongs: ['Las partes', 'Los abogados', 'El demandante'], expCorrect: 'Los órganos jurisdiccionales, como tribunales, ejercen la jurisdicción, según Alsiná (p. 551), al ser los entes estatales designados.', expWrong: 'No son las partes (que son sujetos), ni los abogados (que son representantes), ni el demandante (que inicia), sino los órganos judiciales estatales.' },
+            { question: '¿Qué implica el principio de inmediación?', correct: 'Contacto directo con las partes', wrongs: ['Rapidez en el proceso', 'Escritura de actos', 'Ausencia de jueces'], expCorrect: 'El principio de inmediación implica contacto personal y directo con las partes, según el texto (p. 555), para garantizar una justicia más personalizada.', expWrong: 'No implica rapidez (que es celeridad), ni escritura de actos (que es documental), ni ausencia de jueces (que es esencial), sino interacción directa.' },
+            { question: '¿Cuál es la fuente principal de la competencia?', correct: 'La ley', wrongs: ['La costumbre', 'El acuerdo de partes', 'La jurisprudencia'], expCorrect: 'La competencia se determina por la ley (Art. 1 CPC), siendo de orden público y no disponible por las partes.', expWrong: 'La costumbre, el acuerdo o la jurisprudencia no fijan la competencia; esta es legal y obligatoria.' },
+            { question: '¿Qué es la competencia por razón de la materia?', correct: 'Distribución según el tipo de controversia', wrongs: ['Por el lugar', 'Por el valor', 'Por la conexión'], expCorrect: 'Se refiere al tipo de asunto (civil, penal, laboral, etc.), asignando tribunales especializados.', expWrong: 'No depende del lugar, valor o conexión, sino de la naturaleza del conflicto.' },
+            { question: '¿Puede modificarse la competencia por acuerdo de partes?', correct: 'Solo en casos expresamente permitidos por ley', wrongs: ['Siempre', 'Nunca', 'Solo por el juez'], expCorrect: 'La prórroga de competencia está regulada y solo procede en supuestos legales (ej. Art. 6 CPC).', expWrong: 'No es absoluta ni nula; está sujeta a normas específicas.' },
+            { question: '¿Qué es la competencia territorial?', correct: 'Determinada por el domicilio o lugar del hecho', wrongs: ['Por la cuantía', 'Por la especialidad', 'Por la jerarquía'], expCorrect: 'Se fija por el lugar del domicilio del demandado, del contrato o del daño (Art. 5 CPC).', expWrong: 'No depende de monto, especialidad o nivel jerárquico del tribunal.' },
+            { question: '¿Qué ocurre si un juez actúa sin competencia?', correct: 'Nulidad absoluta de lo actuado', wrongs: ['Se convalida', 'Se corrige en apelación', 'No afecta'], expCorrect: 'La falta de competencia es causal de nulidad insanable (Art. 154 CPC).', expWrong: 'No se convalida ni se subsana; es insanable.' },
+            { question: '¿Qué principio rige la distribución de la competencia?', correct: 'Legalidad y publicidad', wrongs: ['Arbitrariedad', 'Conveniencia', 'Acuerdo'], expCorrect: 'La competencia debe estar predeterminada por ley y ser pública (Art. 1 CPC).', expWrong: 'No puede ser arbitraria ni convenida.' },
+            { question: '¿Qué es la jurisdicción voluntaria?', correct: 'Actuación judicial sin conflicto', wrongs: ['Con litis', 'Con sentencia', 'Con apelación'], expCorrect: 'Es la intervención del juez en actos jurídicos sin controversia (ej. autorización de venta de menores).', expWrong: 'No hay conflicto ni partes adversas.' },
+            { question: '¿Quién puede plantear la excepción de incompetencia?', correct: 'Cualquier parte o el juez de oficio', wrongs: ['Solo el demandado', 'Solo el actor', 'Solo el Ministerio Público'], expCorrect: 'Es de orden público; el juez debe declararla de oficio (Art. 7 CPC).', expWrong: 'No es exclusiva de una parte.' },
+            { question: '¿Qué es la competencia por conexión?', correct: 'Unión de causas relacionadas', wrongs: ['Por turno', 'Por cuantía', 'Por materia'], expCorrect: 'Evita sentencias contradictorias uniendo procesos vinculados (Art. 90 CPC).', expWrong: 'No es por distribución aleatoria ni por monto.' },
+            { question: '¿Qué es el fuero de atracción?', correct: 'Un tribunal atrae causas relacionadas', wrongs: ['Repulsión', 'Separación', 'Exclusión'], expCorrect: 'Un juez competente atrae procesos conexos para evitar contradicciones.', expWrong: 'No es repeler ni separar, sino unificar.' },
+            { question: '¿Qué artículo regula la competencia en el CPC?', correct: 'Art. 1 y ss.', wrongs: ['Art. 100', 'Art. 300', 'Art. 500'], expCorrect: 'El Título I del CPC regula la competencia (Art. 1 al 10).', expWrong: 'No está en títulos posteriores.' },
+            { question: '¿La competencia es un presupuesto procesal?', correct: 'Sí, esencial', wrongs: ['No, accesorio', 'Solo formal', 'Opcional'], expCorrect: 'Sin competencia válida no hay proceso válido.', expWrong: 'Es requisito de existencia del proceso.' },
+            { question: '¿Qué es la competencia funcional?', correct: 'Según la fase del proceso', wrongs: ['Por materia', 'Por territorio', 'Por cuantía'], expCorrect: 'Determina qué juez conoce en ejecución, apelación, etc.', expWrong: 'No depende del tipo de asunto ni del lugar.' },
+            { question: '¿Puede un juez declararse incompetente de oficio?', correct: 'Sí, en cualquier estado', wrongs: ['Solo al inicio', 'Nunca', 'Solo con acuerdo'], expCorrect: 'Es de orden público y puede hacerlo en cualquier momento (Art. 7 CPC).', expWrong: 'No está limitado temporalmente.' },
+            { question: '¿Qué es la competencia por cuantía?', correct: 'Según el valor de la pretensión', wrongs: ['Por materia', 'Por conexión', 'Por turno'], expCorrect: 'Asigna juzgados según el monto económico (ej. Juzgados de Paz Letrado).', expWrong: 'No es por tipo de conflicto ni relación.' },
+            { question: '¿Qué principio garantiza la imparcialidad del juez?', correct: 'Juez natural', wrongs: ['Juez electivo', 'Juez designado', 'Juez amigo'], expCorrect: 'Nadie puede ser juzgado por tribunales de excepción (Art. 139 inc. 3 Constitución).', expWrong: 'No es por elección ni afinidad.' },
+            { question: '¿Qué es la prórroga de competencia?', correct: 'Extensión legal de la competencia', wrongs: ['Reducción', 'Eliminación', 'Suspensión'], expCorrect: 'Permite que un juez inicialmente incompetente lo sea por acuerdo o sumisión.', expWrong: 'No reduce ni elimina competencia.' },
+            { question: '¿La competencia es renunciable?', correct: 'No, es de orden público', wrongs: ['Sí, siempre', 'Solo por el demandado', 'Depende del juez'], expCorrect: 'No puede renunciarse; es indisponible (Art. 7 CPC).', expWrong: 'No es disponible por las partes.' },
+            { question: '¿Qué es el conflicto de competencia?', correct: 'Dos tribunales se declaran competentes o incompetentes', wrongs: ['Apelación', 'Nulidad', 'Ejecución'], expCorrect: 'Se resuelve por el superior común (Art. 11 CPC).', expWrong: 'No es recurso ni acto de ejecución.' },
+            { question: '¿Qué tribunal resuelve el conflicto de competencia?', correct: 'El superior jerárquico común', wrongs: ['El mismo juez', 'La Corte Suprema', 'El demandante'], expCorrect: 'El órgano superior en grado de ambos tribunales (Art. 11 CPC).', expWrong: 'No lo decide una de las partes ni el mismo juez.' },
+
+            // === MEDIDAS CAUTELARES (págs. 628–638) ===
+            { question: '¿Qué artículo regula las medidas cautelares urgentes?', correct: 'Art. 324 CPC', wrongs: ['Art. 320', 'Art. 338', 'Art. 448'], expCorrect: 'Art. 324 CPC: "Quien tuviere fundado motivo para temer que, durante el tiempo anterior al reconocimiento judicial de su derecho...", permite medidas urgentes ante perjuicio inminente.', expWrong: 'Art. 320 regula contracautela, Art. 338 incidentes, Art. 448 voluntarios. Solo el 324 es para cautelares urgentes.' },
+            { question: '¿Qué medida procede cuando el deudor no tiene bienes conocidos?', correct: 'Inhibición de bienes', wrongs: ['Embargo', 'Secuestro', 'Prohibición de innovar'], expCorrect: 'Art. 335 CPC: Inhibición general para gravar bienes hasta cubrir el monto de la deuda cuando no se conocen bienes registrables.', expWrong: 'Embargo requiere bienes específicos, secuestro la cosa litigiosa, prohibición de innovar el status quo.' },
+            { question: '¿Cuál es la diferencia principal entre embargo y secuestro?', correct: 'Embargo: bienes del deudor; Secuestro: cosa litigiosa', wrongs: ['Ambos requieren caución', 'Secuestro es registral', 'No hay diferencia'], expCorrect: 'Embargo (Art. 326) afecta bienes del deudor para garantizar ejecución. Secuestro (Art. 326 par. II) es sobre la cosa litigiosa con depósito.', expWrong: 'No son iguales ni intercambiables; tienen objetos distintos.' },
+            { question: '¿Es obligatoria la contracautela en la intervención judicial?', correct: 'No, es excepción', wrongs: ['Sí, siempre', 'Solo si hay oposición', 'Depende del juez'], expCorrect: 'Art. 320 CPC: Contracautela es obligatoria excepto en intervención judicial (Art. 329) por riesgo grave a sociedad o copropiedad.', expWrong: 'No es universal; la ley exceptúa expresamente la intervención.' },
+            { question: '¿Qué medida protege el status quo de hecho o derecho?', correct: 'Prohibición de innovar', wrongs: ['Anotación preventiva', 'Inhibición', 'Mensura'], expCorrect: 'Art. 336 CPC: Prohibición de innovar mantiene el estado actual ante peligro de modificación irreparable.', expWrong: 'Anotación es registral, inhibición monetaria, mensura territorial.' },
+            { question: '¿Qué ejemplo de medida cautelar genérica da Martínez Botos?', correct: 'Suspensión de subasta judicial', wrongs: ['Embargo preventivo', 'Anotación preventiva', 'Secuestro'], expCorrect: 'Martínez Botos incluye como medida innominada la suspensión de subasta fuera de ley (p. 628).', expWrong: 'Las otras son nominadas en el CPC.' },
+            { question: '¿Qué medida requiere bien registrable y pretensión real?', correct: 'Anotación preventiva', wrongs: ['Embargo', 'Secuestro', 'Prohibición de contratar'], expCorrect: 'Art. 325 CPC: Anotación preventiva para bienes registrables cuando hay pretensión real (ej. propiedad).', expWrong: 'Embargo es sobre bienes del deudor, secuestro sobre cosa litigiosa.' },
+            { question: '¿Qué medida se usa en riesgo grave a sociedad o copropiedad?', correct: 'Intervención judicial', wrongs: ['Inhibición', 'Prohibición de innovar', 'Oferta de pago'], expCorrect: 'Art. 329 CPC: Intervención judicial para administrar bienes en riesgo grave.', expWrong: 'Las otras no implican administración.' },
+            { question: '¿Qué medida tiene duración máxima de 30 días?', correct: 'Prohibición de contratar', wrongs: ['Prohibición de innovar', 'Inhibición', 'Embargo'], expCorrect: 'Art. 337 CPC: Prohibición de contratar con inscripción registral, máximo 30 días.', expWrong: 'Las demás no tienen límite temporal expreso.' },
+
+            // === PROCESOS INCIDENTALES (págs. 638) ===
+            { question: '¿Qué artículo regula que los incidentes NO suspenden la causa principal?', correct: 'Art. 339 CPC', wrongs: ['Art. 324', 'Art. 338', 'Art. 448'], expCorrect: 'Art. 339 CPC: "Los incidentes no suspenden la prosecución de la causa principal, salvo disposición en contrario".', expWrong: 'Art. 338 define incidentes, Art. 324 cautelares, Art. 448 voluntarios.' },
+            { question: '¿Cómo se tramitan los incidentes?', correct: 'Vía incidental', wrongs: ['Vía principal', 'Vía ejecutiva', 'Vía voluntaria'], expCorrect: 'Art. 338 CPC: Los incidentes se tramitan por vía incidental, sin suspender el principal.', expWrong: 'No son parte del principal ni ejecutivos ni voluntarios.' },
+            { question: '¿Cuál es un ejemplo de incidente innominado?', correct: 'Nulidad de actos procesales', wrongs: ['Recusación', 'Acumulación', 'Excusa'], expCorrect: 'Según Arciénega Biggemann (p. 638), nulidad, costas, ejecución provisional son innominados.', expWrong: 'Recusación, acumulación y excusa son nominados.' },
+
+            // === PROCESOS VOLUNTARIOS (págs. 638–639) ===
+            { question: '¿Qué artículo regula los procesos voluntarios?', correct: 'Art. 448 CPC', wrongs: ['Art. 324', 'Art. 338', 'Art. 641'], expCorrect: 'Art. 448 CPC: "Solo se tramitarán en proceso voluntario asuntos o cuestiones en los que no exista conflicto u oposición de intereses".', expWrong: 'Art. 324 cautelares, 338 incidentes, 641 oposición.' },
+            { question: '¿Qué pasa si surge oposición en un proceso voluntario?', correct: 'Se transforma en contencioso', wrongs: ['Se archiva', 'Se suspende', 'Se declara improcedente'], expCorrect: 'La oposición transforma total o parcialmente el proceso en contencioso (Art. 641 CPC).', expWrong: 'No se archiva ni suspende; se convierte en litis.' },
+            { question: '¿Son apelables directamente los autos en jurisdicción voluntaria?', correct: 'No, solo en proceso posterior', wrongs: ['Sí', 'Solo si hay agravio', 'Depende del juez'], expCorrect: 'Las resoluciones en voluntarios son declarativas y no apelables directamente; solo en proceso posterior (p. 639).', expWrong: 'No hay apelación inmediata; se cuestionan en otro proceso.' },
+            { question: '¿Cuál NO es proceso voluntario?', correct: 'División de herencia con oposición', wrongs: ['Aceptación de herencia', 'Oferta de pago', 'Mensura y deslinde'], expCorrect: 'Si hay oposición, deja de ser voluntario (Art. 448 CPC).', expWrong: 'Los otros están en la lista del Art. 448.' },
+            { question: '¿Qué tipo de resolución se dicta en proceso voluntario?', correct: 'Declarativa', wrongs: ['Condenatoria', 'Constitutiva', 'Ejecutiva'], expCorrect: 'Siempre declarativa; no crea derechos nuevos, solo autoriza o fiscaliza (p. 639).', expWrong: 'No condena ni constituye; solo declara.' },
+            { question: 'Según Couture, ¿cuál es el contenido de la jurisdicción voluntaria?', correct: 'Documental, probatorio, fiscalizador', wrongs: ['Resolución de litis', 'Condenatoria', 'Ejecutiva'], expCorrect: 'Eduardo Couture: "El contenido de los pronunciamientos de la jurisdicción voluntaria es, por este motivo, de carácter documental, probatorio, fiscalizador" (p. 638).', expWrong: 'No resuelve litis; no hay conflicto.' },
+            { question: '¿Qué principio rige en procesos voluntarios según SCP 0131/2006?', correct: 'Intermolencia', wrongs: ['Bilateralidad', 'Contradictorio', 'Inmediación'], expCorrect: 'SCP 0131/2006-R: "Intermolencia" – las partes no quieren litigar, actúan de común acuerdo (p. 639).', expWrong: 'No hay bilateralidad ni contradictorio; no hay litis.' },
+            { question: '¿Qué proceso voluntario requiere inscripción en registro público?', correct: 'Inscripción, modificación o cancelación de partidas', wrongs: ['Aceptación de herencia', 'Oferta de pago', 'Desaparición'], expCorrect: 'Art. 448 inc. 10: Inscripción, modificación, cancelación o fusión de partidas en Derechos Reales (si no hay ley especial – Art. 450).', expWrong: 'Los otros no necesariamente requieren registro.' },
+            { question: '¿Qué caracteriza a la jurisdicción voluntaria según Lino Enrique Palacio?', correct: 'Petición extracontenciosa', wrongs: ['Petición contenciosa', 'Demanda ordinaria', 'Apelación'], expCorrect: 'SCP 0442/2013: "El objeto del proceso voluntario está constituido por una petición procesal extracontenciosa..." (p. 638).', expWrong: 'No es contenciosa; no hay litis.' }
+        ];
+
+        const MAX_QUESTIONS = 10;
+        let currentQuestion;
+        let score = 0;
+        let questionCount = 0;
+        let answered = false;
+        let usedIndexes = new Set();
+        let lives = 8;
+        let timeLeft = 59;
+        let timerInterval = null;
+        let bonusApplied = false;
+        let record = parseInt(localStorage.getItem('recordQuizDPC') || '0', 10);
+
+        const $ = id => document.getElementById(id);
+        const questionText = $('questionText');
+        const optionsDiv = $('options');
+        const feedback = $('feedback');
+        const nextBtn = $('next');
+        const scoreDisplay = $('score');
+        const livesDisplay = $('lives');
+        const timerBar = $('timerBar');
+
+        function startTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            timeLeft = 59;
+            bonusApplied = false;
+            timerBar.style.width = '100%';
+            timerBar.style.background = 'linear-gradient(90deg, #27ae60, #f1c40f)';
+
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                const percentage = (timeLeft / 59) * 100;
+                timerBar.style.width = percentage + '%';
+                if (timeLeft <= 20) timerBar.style.background = '#e74c3c';
+                else if (timeLeft <= 40) timerBar.style.background = '#f39c12';
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                    if (!answered) checkAnswer('TIME_OUT');
+                }
+            }, 1000);
+        }
+
+        function getRandomQuestion() {
+            if (questionCount >= MAX_QUESTIONS) {
+                endGame();
+                return;
+            }
+
+            let index;
+            do { index = Math.floor(Math.random() * questions.length); } while (usedIndexes.has(index));
+            usedIndexes.add(index);
+
+            currentQuestion = questions[index];
+            questionCount++;
+            questionText.innerText = currentQuestion.question;
+
+            const allOptions = [currentQuestion.correct, ...currentQuestion.wrongs];
+            allOptions.sort(() => Math.random() - 0.5);
+
+            optionsDiv.innerHTML = '';
+            allOptions.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(opt);
+                optionsDiv.appendChild(btn);
+            });
+
+            feedback.innerHTML = '';
+            nextBtn.disabled = true;
+            answered = false;
+            updateScore();
+            updateLives();
+            startTimer();
+        }
+
+        function checkAnswer(selected) {
+            if (answered) return;
+            answered = true;
+            clearInterval(timerInterval);
+            timerInterval = null;
+
+            const buttons = optionsDiv.getElementsByTagName('button');
+            Array.from(buttons).forEach(btn => btn.disabled = true);
+
+            let feedbackHTML = '<span class="correct">Razonamiento de la respuesta correcta:</span><br>' + currentQuestion.expCorrect + '<br><br>';
+
+            if (selected === 'TIME_OUT') {
+                feedbackHTML = `
+                    <div class="time-out">
+                        ¡TIEMPO AGOTADO! VUELVE A ESTUDIAR EL LIBRO!!!!!
+                    </div>
+                    <br>
+                    <span class="correct">Respuesta correcta:</span><br>${currentQuestion.expCorrect}
+                `;
+                loseLife();
+            } else if (selected !== currentQuestion.correct) {
+                feedbackHTML += '<span class="incorrect">Razonamiento de por qué tu respuesta ("' + selected + '") es incorrecta:</span><br>' + currentQuestion.expWrong;
+                loseLife();
+            } else {
+                score++;
+                if (timeLeft > 44 && !bonusApplied) {
+                    score += 10;
+                    bonusApplied = true;
+                    feedbackHTML += '<br><span style="color:#f1c40f; font-weight:bold;">+10 pts por responder en menos de 15 segundos!</span>';
+                }
+            }
+
+            feedback.innerHTML = feedbackHTML;
+            updateScore();
+            nextBtn.disabled = false;
+        }
+
+        function updateScore() {
+            scoreDisplay.innerText = `Puntaje: ${score} / ${MAX_QUESTIONS}`;
+        }
+
+        function loseLife() {
+            lives--;
+            const hearts = '❤️'.repeat(lives) + '🖤'.repeat(8 - lives);
+            livesDisplay.innerText = 'Vidas: ' + hearts;
+            if (lives <= 0) {
+                setTimeout(showStudyPanel, 1500);
+            }
+        }
+
+        function updateLives() {
+            const hearts = '❤️'.repeat(lives) + '🖤'.repeat(8 - lives);
+            livesDisplay.innerText = 'Vidas: ' + hearts;
+        }
+
+        function showStudyPanel() {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            questionText.innerText = '¡SIN VIDAS! TIEMPO DE ESTUDIO';
+            optionsDiv.innerHTML = '';
+            nextBtn.style.display = 'none';
+
+            feedback.innerHTML = `
+                <div class="study-panel">
+                    <h3>Repasa estos conceptos clave antes de continuar:</h3>
+                    <div class="concept">
+                        <strong>1. Jurisdicción</strong><br>
+                        Es el <strong>poder del Estado</strong> para resolver controversias y administrar justicia.<br>
+                        <em>Chiovenda (p. 551)</em>
+                    </div>
+                    <div class="concept">
+                        <strong>2. Competencia</strong><br>
+                        Delimita el <strong>ámbito del poder judicial</strong> según normas legales.<br>
+                        <em>Art. 1 del CPC (p. 555)</em>
+                    </div>
+                    <div class="concept">
+                        <strong>3. Medidas cautelares</strong><br>
+                        Evitan <strong>perjuicio inminente</strong> antes de la sentencia (Art. 324 CPC).<br>
+                        <em>Incluyen embargo, secuestro, inhibición (p. 628)</em>
+                    </div>
+                    <div class="concept">
+                        <strong>4. Procesos voluntarios</strong><br>
+                        Sin conflicto; el juez <strong>fiscaliza, no resuelve</strong> (Art. 448 CPC).<br>
+                        <em>Si hay oposición → contencioso (p. 639)</em>
+                    </div>
+                    <button onclick="restartGame()" style="margin-top:20px; padding:12px 30px; background:#27ae60; color:white; border:none; border-radius:8px; font-size:1.1em; cursor:pointer;">
+                        He estudiado → Jugar de nuevo
+                    </button>
+                </div>
+            `;
+        }
+
+        function endGame() {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            questionText.innerText = `¡Juego terminado! Puntaje final: ${score}/${MAX_QUESTIONS}`;
+            optionsDiv.innerHTML = '';
+            nextBtn.style.display = 'none';
+
+            let message = '';
+            if (score > record) {
+                record = score;
+                localStorage.setItem('recordQuizDPC', record);
+                message = `<strong style="color:#f1c40f;">¡NUEVO RÉCORD!</strong><br>`;
+            }
+            message += `Mejor récord: ${record}`;
+
+            feedback.innerHTML = `
+                <div style="font-size:1.2em; padding:15px; background:#fff; border-radius:10px; margin:15px 0;">
+                    ${message}
+                    <br><br>
+                    <button onclick="restartGame()" style="padding:12px 30px; font-size:1.1em; background:#27ae60; color:white; border:none; border-radius:8px; cursor:pointer;">
+                        Jugar de nuevo
+                    </button>
+                </div>
+            `;
+        }
+
+        function restartGame() {
+            score = 0;
+            questionCount = 0;
+            lives = 8;
+            usedIndexes.clear();
+            nextBtn.style.display = 'block';
+            updateScore();
+            updateLives();
+            getRandomQuestion();
+        }
+
+        nextBtn.onclick = getRandomQuestion;
+        getRandomQuestion();
+    </script>
+</body>
+</html>
